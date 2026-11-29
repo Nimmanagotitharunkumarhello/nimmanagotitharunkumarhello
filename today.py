@@ -422,23 +422,25 @@ def render_svg(filename, ascii_lines, uptime, stats):
     loc_add_str = f"{stats['loc_add']:,}"
     loc_del_str = f"{stats['loc_del']:,}"
 
-    # Format GitHub Stats lines to align at the same 62-char width
-    repos_left = f". Repos: "
-    repos_mid = f"{repos_str} {{Contributed: {contrib_str}}} | Stars: "
-    repos_dots = '.' * max(2, 62 - len(repos_left) - len(repos_mid) - len(stars_str) - 2)
-    repos_dots_1 = '.' * max(2, 19 - len('. Repos: ') - len(repos_str))
+    # Format GitHub Stats lines to align at the exact same 62-char width
+    repos_left = '. Repos: '
+    repos_mid = f'{repos_str} {{Contributed: {contrib_str}}} | Stars: '
+    repos_dots_1 = '.' * max(2, 16 - len(repos_left) - len(repos_str))
+    repos_used = len(repos_left) + len(repos_dots_1) + 2 + len(repos_mid) + len(stars_str)
+    repos_dots_2 = '.' * max(2, line_width - repos_used - 2)
 
     commits_left = '. Commits: '
     commits_mid = f'{commits_str} | Followers: '
-    commits_dots_1 = '.' * max(2, 31 - len(commits_left) - len(commits_str) - len(' | Followers: '))
-    commits_dots_2 = '.' * max(2, 62 - len(commits_left) - len(commits_dots_1) - 2 - len(commits_mid) - len(followers_str) - 2)
+    commits_dots_1 = '.' * max(2, 18 - len(commits_left) - len(commits_str))
+    commits_used = len(commits_left) + len(commits_dots_1) + 2 + len(commits_mid) + len(followers_str)
+    commits_dots_2 = '.' * max(2, line_width - commits_used - 2)
 
     loc_prefix = '. Lines of Code on GitHub: '
-    loc_suffix = f"{loc_net_str} ( {loc_add_str}++, {loc_del_str}-- )"
-    loc_dots = '.' * max(1, 62 - len(loc_prefix) - len(loc_suffix) - 1)
+    loc_suffix = f'{loc_net_str} ( {loc_add_str}++, {loc_del_str}-- )'
+    loc_dots = '.' * max(1, line_width - len(loc_prefix) - len(loc_suffix) - 2)
 
     info_lines = [
-        f'<tspan x="{right_x}" y="34"><tspan class="key">tharun</tspan>@<tspan class="key">kumar</tspan> {"—" * 48}</tspan>',
+        f'<tspan x="{right_x}" y="34"><tspan class="key">tharun</tspan>@<tspan class="key">kumar</tspan> {"—" * 49}</tspan>',
         kv_tspan(56, ['OS'], 'Windows 11, Linux, Android', line_width, right_x),
         kv_tspan(78, ['Uptime'], uptime, line_width, right_x),
         kv_tspan(100, ['Host'], 'Sathyabama Institute of Science & Tech', line_width, right_x),
@@ -449,19 +451,19 @@ def render_svg(filename, ascii_lines, uptime, stats):
         kv_tspan(210, ['Languages', 'Web & AI'], 'React, Tailwind, Firebase, Gemini API', line_width, right_x),
         kv_tspan(232, ['Languages', 'Markup'], 'HTML5, CSS3, LaTeX', line_width, right_x),
         f'<tspan x="{right_x}" y="254" class="cc">. </tspan>',
-        f'<tspan x="{right_x}" y="282">- <tspan class="key">Contact</tspan> {"—" * 51}</tspan>',
+        f'<tspan x="{right_x}" y="282">- <tspan class="key">Contact</tspan> {"—" * 52}</tspan>',
         kv_tspan(304, ['Email', 'Personal'], 'nimmanagotitarunkumar@gmail.com', line_width, right_x),
         kv_tspan(326, ['GitHub'], 'Nimmanagotitharunkumarhello', line_width, right_x),
         kv_tspan(348, ['Portfolio'], 'working on v4', line_width, right_x),
         kv_tspan(370, ['LinkedIn'], 'nimmanagotitharunkumar', line_width, right_x),
         f'<tspan x="{right_x}" y="392" class="cc">. </tspan>',
-        f'<tspan x="{right_x}" y="420">- <tspan class="key">GitHub Stats</tspan> {"—" * 46}</tspan>',
+        f'<tspan x="{right_x}" y="420">- <tspan class="key">GitHub Stats</tspan> {"—" * 47}</tspan>',
         (
             f'<tspan x="{right_x}" y="446" class="cc">. </tspan>'
             f'<tspan class="key">Repos</tspan>:<tspan class="cc" id="repo_data_dots"> {repos_dots_1} </tspan>'
             f'<tspan class="value" id="repo_data">{repos_str}</tspan> '
             f'{{<tspan class="key">Contributed</tspan>: <tspan class="value" id="contrib_data">{contrib_str}</tspan>}} | '
-            f'<tspan class="key">Stars</tspan>:<tspan class="cc" id="star_data_dots"> {repos_dots} </tspan>'
+            f'<tspan class="key">Stars</tspan>:<tspan class="cc" id="star_data_dots"> {repos_dots_2} </tspan>'
             f'<tspan class="value" id="star_data">{stars_str}</tspan>'
         ),
         (
