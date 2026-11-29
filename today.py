@@ -114,7 +114,7 @@ def graph_commits(start_date, end_date):
 
 
 def stars_counter(data):
-    return sum(node['node']['stargazers']['totalCount'] for node in data)
+    return sum(node['node']['stargazerCount'] for node in data)
 
 
 def graph_repos_stars(count_type, owner_affiliation, cursor=None):
@@ -128,9 +128,7 @@ def graph_repos_stars(count_type, owner_affiliation, cursor=None):
                     node {
                         ... on Repository {
                             nameWithOwner
-                            stargazers {
-                                totalCount
-                            }
+                            stargazerCount
                         }
                     }
                 }
@@ -367,8 +365,13 @@ def follower_getter(username):
             }
         }
     }'''
-    request = simple_request(follower_getter.__name__, query, {'login': username})
-    return int(request.json()['data']['user']['followers']['totalCount'])
+    try:
+        request = simple_request(follower_getter.__name__, query, {'login': username})
+        return int(request.json()['data']['user']['followers']['totalCount'])
+    except Exception:
+        rest = requests.get(f'https://api.github.com/users/{username}', timeout=30)
+        rest.raise_for_status()
+        return int(rest.json()['followers'])
 
 
 def perf_counter(funct, *args):
