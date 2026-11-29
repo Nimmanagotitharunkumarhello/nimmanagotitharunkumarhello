@@ -26,18 +26,24 @@ def remove_background_to_black(image_path: str | Path) -> Image.Image:
     fgd_model = np.zeros((1, 65), np.float64)
     cv2.grabCut(bgr, mask, rect, bgd_model, fgd_model, 5, cv2.GC_INIT_WITH_RECT)
 
-    # Refine with explicit sure-background borders on left/right/top edges and sure-foreground center
-    mask[: int(h * 0.35), : int(w * 0.08)] = cv2.GC_BGD
-    mask[: int(h * 0.35), int(w * 0.92) :] = cv2.GC_BGD
-    mask[int(h * 0.20) : int(h * 0.85), int(w * 0.25) : int(w * 0.75)] = cv2.GC_FGD
+    # Refine with explicit sure-background borders on left/right/top edges and sure-foreground center + shoulders
+    mask[: int(h * 0.45), : int(w * 0.08)] = cv2.GC_BGD
+    mask[: int(h * 0.45), int(w * 0.92) :] = cv2.GC_BGD
+    mask[int(h * 0.18) : int(h * 0.82), int(w * 0.25) : int(w * 0.75)] = cv2.GC_FGD
+    mask[int(h * 0.78) :, int(w * 0.15) : int(w * 0.85)] = cv2.GC_FGD
     cv2.grabCut(bgr, mask, None, bgd_model, fgd_model, 5, cv2.GC_INIT_WITH_MASK)
 
     fg_mask = np.where((mask == cv2.GC_FGD) | (mask == cv2.GC_PR_FGD), 255, 0).astype(np.uint8)
 
-    # Smooth edges and remove small background islands
+    # Smooth edges and keep only the largest connected component (the person)
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
     fg_mask = cv2.morphologyEx(fg_mask, cv2.MORPH_CLOSE, kernel)
     fg_mask = cv2.morphologyEx(fg_mask, cv2.MORPH_OPEN, kernel)
+
+    num_labels, labels, stats, _ = cv2.connectedComponentsWithStats(fg_mask, connectivity=8)
+    if num_labels > 1:
+        largest_label = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+        fg_mask = np.where(labels == largest_label, 255, 0).astype(np.uint8)
 
     result = np.zeros_like(bgr)
     result[fg_mask == 255] = bgr[fg_mask == 255]
@@ -60,7 +66,10 @@ def image_to_ascii(
     fg_resized = gray.resize((width, height), Image.Resampling.LANCZOS)
     fg_arr = np.array(fg_resized)
 
-    enhanced = ImageOps.autocontrast(gray, cutoff=2)
+    # Apply CLAHE for crisp facial features (eyes, eyebrows, nose, lips)
+    clahe = cv2.createCLAHE(clipLimit=2.2, tileGridSize=(8, 8))
+    clahe_arr = clahe.apply(np.array(gray))
+    enhanced = Image.fromarray(clahe_arr)
     enhanced = ImageEnhance.Contrast(enhanced).enhance(contrast)
     enhanced = enhanced.resize((width, height), Image.Resampling.LANCZOS)
     lum_arr = np.array(enhanced)
