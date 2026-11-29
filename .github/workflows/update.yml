@@ -32,7 +32,7 @@ jobs:
 
       - name: Update SVG stats
         env:
-          ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+          ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN || github.token }}
           USER_NAME: Nimmanagotitharunkumarhello
         run: python today.py
 
