@@ -11,8 +11,8 @@ def image_to_ascii(
     image_path: str | Path,
     height: int = 35,
     width: int = 48,
-    crop_box: tuple[float, float, float, float] | None = (0.22, 0.30, 0.90, 0.98),
-    contrast: float = 1.8,
+    crop_box: tuple[float, float, float, float] | None = None,
+    contrast: float = 1.6,
 ) -> str:
     """Convert an image into a fixed-height, high-contrast ASCII art block."""
     img = Image.open(image_path).convert("L")
